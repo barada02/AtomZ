@@ -14,6 +14,13 @@ show('config-state')(
   isConfigured ? `Firebase configured. Cloud model: ${CLOUD_MODEL}` : 'Firebase not configured yet. See .env.example.',
 );
 
+// Structured mode classifies whatever is in the box; fill it with a sample message to start.
+const hybridPrompt = $<HTMLTextAreaElement>('hybrid-prompt');
+const freeTextPrompt = hybridPrompt.value;
+$<HTMLInputElement>('structured').addEventListener('change', (event) => {
+  hybridPrompt.value = (event.target as HTMLInputElement).checked ? TICKET_PROMPT : freeTextPrompt;
+});
+
 const refresh = async () => show('report')(await deviceReport());
 
 const actions: Record<string, () => Promise<unknown> | unknown> = {
@@ -63,7 +70,7 @@ const actions: Record<string, () => Promise<unknown> | unknown> = {
   },
   'hybrid-run': () => {
     const structured = $<HTMLInputElement>('structured').checked;
-    const prompt = structured ? TICKET_PROMPT : $<HTMLTextAreaElement>('hybrid-prompt').value;
+    const prompt = $<HTMLTextAreaElement>('hybrid-prompt').value;
     show('hybrid-out')('Running...');
     return runHybrid(modeSelect.value as InferenceMode, prompt, structured, show('hybrid-out'));
   },
