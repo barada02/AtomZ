@@ -17,7 +17,7 @@ export const isConfigured = Boolean(
 
 let ai: AI | undefined;
 
-function getClient(): AI {
+export function getClient(): AI {
   if (ai) return ai;
   if (!isConfigured) throw new Error('Firebase is not configured. Copy .env.example to .env.local.');
   const app: FirebaseApp = initializeApp({
