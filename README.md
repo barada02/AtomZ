@@ -18,6 +18,21 @@ Test the technology first, then choose a use case where a hybrid app is clearly 
 - [ ] **Step 3: Build a router.** Have the app decide where each request runs, based on privacy, input type, input length and output quality.
 - [ ] **Step 4: Choose the use case.**
 
+## Chrome setup for Gemini Nano 4
+
+The app calls Firebase AI Logic hybrid inference (`getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, ... })`). Firebase passes on-device requests to Chrome's Prompt API, and **Chrome** decides which local model answers. The SDK has no setting to choose it.
+
+Chrome 158 serves the Gemma 4–based model (Gemini Nano 4) only when this flag is on. Without it, Chrome uses its earlier Nano model.
+
+| `chrome://flags` entry | Setting | Purpose |
+|---|---|---|
+| `#gemma4-for-built-in-ai` | Enabled | "Enables all built-in AI APIs (Prompt, Summarizer, Writer, etc.) to use the Gemma 4 model." |
+| `#prompt-api-for-gemini-nano-multimodal-input` | Enabled | Image input, as the Firebase web guide asks |
+
+Restart Chrome, then open `chrome://on-device-internals` to see which model is installed. JavaScript cannot read the model version.
+
+Requirements: desktop Chrome 158 or later on a machine that meets Chrome's built-in AI hardware requirements, and about 22 GB of free disk space for the download.
+
 ## Run the lab
 
 ```bash
