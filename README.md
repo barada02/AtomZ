@@ -4,7 +4,7 @@ Exploring **hybrid AI** web apps with [Firebase AI Logic hybrid inference](https
 
 ## Status
 
-**Research and planning.** There is no application code yet.
+**Building the test lab.** The lab runs; the real on-device model and Firebase have not been tested with it yet.
 
 ## Approach
 
@@ -14,9 +14,30 @@ Test the technology first, then choose a use case where a hybrid app is clearly 
 
 - [ ] **Step 0: Check the hardware.** Confirm that Chrome's on-device model runs on the development machine.
 - [ ] **Step 1: Set up Firebase.** AI Logic with App Check.
-- [ ] **Step 2: Build a test lab.** Measure routing, input limits, latency, output quality, structured output and offline behaviour.
+- [ ] **Step 2: Build a test lab** (first version built). Measure routing, input limits, latency, output quality, structured output and offline behaviour.
 - [ ] **Step 3: Build a router.** Have the app decide where each request runs, based on privacy, input type, input length and output quality.
 - [ ] **Step 4: Choose the use case.**
+
+## Run the lab
+
+```bash
+npm install
+npm run dev              # open http://localhost:5173 in desktop Chrome
+```
+
+The on-device sections work without Firebase. For the hybrid section, copy `.env.example` to `.env.local`, fill it in and restart the dev server. App Check prints a debug token in the browser console; register it in the Firebase console.
+
+The Firebase 13.4.0 packages declare Node 24.12 or later. Installing on Node 22 shows engine warnings; the build still succeeded.
+
+## Finding: `ONLY_ON_DEVICE` can send prompts to the cloud
+
+In the Firebase **13.4.0** browser build, if the browser has no `LanguageModel` API, a request in `ONLY_ON_DEVICE` mode is sent to the cloud endpoint. When the API exists but reports `unavailable`, nothing is sent.
+
+```bash
+npm run verify:routing   # network calls are stubbed, so nothing leaves the machine
+```
+
+So the mode alone is not a privacy guarantee. [`src/lib/guard.ts`](src/lib/guard.ts) checks that the on-device model is available before any local-only request, and blocks the request otherwise. The SDK's `main` branch appears to handle this case already; rerun the check after upgrading.
 
 ## What makes a good hybrid use case
 
@@ -30,4 +51,6 @@ Test the technology first, then choose a use case where a hybrid app is clearly 
 
 | Path | Contents |
 |---|---|
+| [`src/`](src/) | Test lab. `lib/` holds the local runs, hybrid runs, guard and result log |
+| [`scripts/`](scripts/) | Routing check |
 | [`hackathoninfo/`](hackathoninfo/) | Saved notes from the #BuildHybridAI 2026 hackathon pages |
