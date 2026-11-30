@@ -4,7 +4,7 @@ Exploring **hybrid AI** web apps with [Firebase AI Logic hybrid inference](https
 
 ## Status
 
-**Building the test lab.** The lab runs; the real on-device model and Firebase have not been tested with it yet.
+**Testing local photo checks.** Gemini Nano 4 runs through Firebase AI Logic on the development machine; the next question is whether its photo judgements are accurate enough.
 
 ## Approach
 
@@ -12,11 +12,11 @@ Test the technology first, then choose a use case where a hybrid app is clearly 
 
 ## Plan
 
-- [ ] **Step 0: Check the hardware.** Confirm that Chrome's on-device model runs on the development machine.
-- [ ] **Step 1: Set up Firebase.** AI Logic with App Check.
-- [ ] **Step 2: Build a test lab** (first version built). Measure routing, input limits, latency, output quality, structured output and offline behaviour.
-- [ ] **Step 3: Build a router.** Have the app decide where each request runs, based on privacy, input type, input length and output quality.
-- [ ] **Step 4: Choose the use case.**
+- [x] **Step 0: Check the hardware.** Confirm that Chrome's on-device model runs on the development machine.
+- [x] **Step 1: Set up Firebase.** AI Logic with App Check.
+- [x] **Step 2: Build a test lab.** Results: [docs/findings.md](docs/findings.md). Measure routing, input limits, latency, output quality, structured output and offline behaviour.
+- [ ] **Step 3: Build a router** (router, warm engine and photo-check accuracy test built). Have the app decide where each request runs, based on privacy, input type, input length and output quality.
+- [x] **Step 4: Choose the use case:** an evidence check for damaged-item claims. See [docs/plan.md](docs/plan.md).
 
 ## Chrome setup for Gemini Nano 4
 
@@ -38,6 +38,7 @@ Requirements: desktop Chrome 158 or later on a machine that meets Chrome's built
 ```bash
 npm install
 npm run dev              # open http://localhost:5173 in desktop Chrome
+npm test                 # router unit tests
 ```
 
 The on-device sections work without Firebase. For the hybrid section, copy `.env.example` to `.env.local`, fill it in and restart the dev server. App Check prints a debug token in the browser console; register it in the Firebase console.
@@ -68,4 +69,6 @@ So the mode alone is not a privacy guarantee. [`src/lib/guard.ts`](src/lib/guard
 |---|---|
 | [`src/`](src/) | Test lab. `lib/` holds the local runs, hybrid runs, guard and result log |
 | [`scripts/`](scripts/) | Routing check |
+| [`docs/`](docs/) | Lab findings and the app plan |
+| `accuracy.html` | Photo-check accuracy test, local vs cloud |
 | [`hackathoninfo/`](hackathoninfo/) | Saved notes from the #BuildHybridAI 2026 hackathon pages |

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AtomZ Photo Check Accuracy</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <p><a href="/">← Lab</a></p>
+    <h1>Photo check: local vs cloud</h1>
+
+    <section>
+      <h2>1. Photos</h2>
+      <p>
+        Name each file with the right answers: <code>sharp</code> or <code>blurry</code>, <code>damage</code> or
+        <code>nodamage</code>, <code>label</code> or <code>nolabel</code>. Example:
+        <code>mug-sharp-damage-nolabel-1.jpg</code>. Words left out are not scored.
+      </p>
+      <input id="files" type="file" accept="image/*" multiple />
+      <p id="file-state"></p>
+    </section>
+
+    <section>
+      <h2>2. Run</h2>
+      <button data-action="warm">Warm up on-device model</button>
+      <button data-action="local">Run on device</button>
+      <button data-action="cloud">Run in cloud</button>
+      <button data-action="both">Run both</button>
+      <button data-action="export">Copy results as JSON</button>
+      <pre id="status">Choose photos, warm up, then run.</pre>
+    </section>
+
+    <section>
+      <h2>3. Scores</h2>
+      <div class="scroll"><table id="summary"></table></div>
+    </section>
+
+    <section>
+      <h2>4. Per photo</h2>
+      <div class="scroll"><table id="detail"></table></div>
+    </section>
+
+    <script type="module" src="/src/accuracy.ts"></script>
+  </body>
+</html>
