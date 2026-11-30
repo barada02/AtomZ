@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: { lab: 'index.html', accuracy: 'accuracy.html' },
+      input: { app: 'index.html', lab: 'lab.html', accuracy: 'accuracy.html' },
     },
   },
 });

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AtomZ Hybrid Lab</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <h1>AtomZ Hybrid Lab</h1>
+    <p><a href="/">← ProofPass app</a> · <a href="/accuracy.html">Photo check accuracy test →</a></p>
+
+    <section>
+      <h2>1. Device check</h2>
+      <pre id="report">Checking...</pre>
+      <button data-action="refresh">Check again</button>
+      <button data-action="download">Download on-device model</button>
+      <span id="progress"></span>
+    </section>
+
+    <section>
+      <h2>2. On-device only (Chrome API, no Firebase)</h2>
+      <textarea id="local-prompt" rows="3">Explain in two sentences why an app might run AI on the device.</textarea>
+      <button data-action="local-text">Run text</button>
+      <button data-action="local-json">Run JSON sample</button>
+      <button data-action="local-ladder">Run long-input ladder</button>
+      <label>Image: <input id="image" type="file" accept="image/png,image/jpeg" /></label>
+      <button data-action="local-image">Run image + prompt</button>
+      <pre id="local-out"></pre>
+    </section>
+
+    <section>
+      <h2>3. Firebase hybrid</h2>
+      <p id="config-state"></p>
+      <label>Mode <select id="mode"></select></label>
+      <label><input id="structured" type="checkbox" /> Structured JSON (classifies the text below as bug / question / other)</label>
+      <textarea id="hybrid-prompt" rows="3">Explain in two sentences why an app might run AI on the device.</textarea>
+      <button data-action="hybrid-init">Prepare device model</button>
+      <button data-action="hybrid-run">Run</button>
+      <pre id="hybrid-out"></pre>
+    </section>
+
+    <section>
+      <h2>4. Results</h2>
+      <button data-action="export">Copy as JSON</button>
+      <button data-action="clear">Clear</button>
+      <div class="scroll"><table id="runs"></table></div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

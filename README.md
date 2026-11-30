@@ -1,16 +1,50 @@
-# AtomZ
+# ProofPass (AtomZ)
 
-Exploring **hybrid AI** web apps with [Firebase AI Logic hybrid inference](https://firebase.google.com/docs/ai-logic/hybrid): prompts run on-device in Chrome when possible, and in the cloud when they need to.
+**Photo evidence, right the first time.** A hybrid AI web app built with [Firebase AI Logic hybrid inference](https://firebase.google.com/docs/ai-logic/hybrid): each evidence photo is checked **on device** as it is taken, photos with personal details **never leave the device**, and the **cloud** writes the reviewer's summary.
 
-## Status
+## The problem
 
-**Testing local photo checks.** Gemini Nano 4 runs through Firebase AI Logic on the development machine; the next question is whether its photo judgements are accurate enough.
+Insurance claims, returns, rental move-outs and field-service jobs all depend on photos, and many get sent back: the photo is blurry, misses the damage, or the serial number can't be read. Each round trip costs days. The photos can also expose things nobody meant to share, such as a home address on a shipping label, a face or a card.
 
-## Approach
+## How ProofPass works
+
+1. **Pick a checklist.** Damaged item claim, rental move-out, job completion proof or vehicle damage report. Each lists the photos a reviewer needs. Checklists are data ([`src/lib/templates.ts`](src/lib/templates.ts)), so a new industry needs no code.
+2. **Take each photo.** Two checks run through Firebase AI Logic:
+   - **Privacy scan, on device only.** Finds addresses, faces, cards and plates. It runs behind [`guard.ts`](src/lib/guard.ts), so it can never fall back to the cloud. Flagged photos are kept on the device.
+   - **Shot check, on device first.** Sharp? Right subject? Does it show what this shot must prove? You get an instant fix-it tip. If the local answer fails schema validation, and you allowed it, the check is retried in the cloud. Private photos are never retried there.
+3. **Send for review.** The full set is checked against the policy and summarised for the reviewer. This needs several photos plus reasoning, which is above the measured on-device limits, so the router sends it to the **cloud**, with your OK. Private photos are described by their check results only. If you decline, or you're offline, a text-only draft is made **on device**.
+
+Every AI step appears in the **AI activity** panel, showing where it ran, how long it took, and the router's reason.
+
+| Step | Runs | Why |
+|---|---|---|
+| Privacy scan | On device only | The point is to catch personal details before anything leaves the device |
+| Shot check | On device, then cloud if invalid | Narrow, schema-bound, about 0.5–1 s warm, free, works offline |
+| Evidence review | Cloud (on-device text draft if declined) | Several photos, long policy text and reasoning |
+
+Firebase products: **AI Logic** (hybrid inference), **App Check**.
+
+## Pages
+
+| URL | Contents |
+|---|---|
+| `/` | The ProofPass app |
+| `/lab.html` | Test lab: device check, local vs Firebase hybrid runs, input-length ladder |
+| `/accuracy.html` | Photo-check accuracy test, on device vs cloud |
+
+---
+
+## Background: the hybrid AI test lab
+
+### Status
+
+ProofPass app UI built on the router and engine below. Next: Firestore for checklists and submissions, Remote Config for router limits, anonymous Authentication, Hosting.
+
+### Approach
 
 Test the technology first, then choose a use case where a hybrid app is clearly the right answer. The first target is the web (desktop Chrome).
 
-## Plan
+### Plan
 
 - [x] **Step 0: Check the hardware.** Confirm that Chrome's on-device model runs on the development machine.
 - [x] **Step 1: Set up Firebase.** AI Logic with App Check.
@@ -38,7 +72,7 @@ Requirements: desktop Chrome 158 or later on a machine that meets Chrome's built
 ```bash
 npm install
 npm run dev              # open http://localhost:5173 in desktop Chrome
-npm test                 # router unit tests
+npm test                 # router and evidence-task unit tests
 ```
 
 The on-device sections work without Firebase. For the hybrid section, copy `.env.example` to `.env.local`, fill it in and restart the dev server. App Check prints a debug token in the browser console; register it in the Firebase console.
@@ -67,8 +101,13 @@ So the mode alone is not a privacy guarantee. [`src/lib/guard.ts`](src/lib/guard
 
 | Path | Contents |
 |---|---|
-| [`src/`](src/) | Test lab. `lib/` holds the local runs, hybrid runs, guard and result log |
+| [`src/app.ts`](src/app.ts) | ProofPass app |
+| [`src/lib/`](src/lib/) | Router, engine, guard, checklists and AI tasks ([`tasks/evidence.ts`](src/lib/tasks/evidence.ts)), plus the lab's local and hybrid runs |
 | [`scripts/`](scripts/) | Routing check |
 | [`docs/`](docs/) | Lab findings and the app plan |
 | `accuracy.html` | Photo-check accuracy test, local vs cloud |
 | [`hackathoninfo/`](hackathoninfo/) | Saved notes from the #BuildHybridAI 2026 hackathon pages |
+
+## License
+
+[Apache 2.0](LICENSE)
