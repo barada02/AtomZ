@@ -30,17 +30,29 @@ export type Expected = Partial<Record<'sharp' | 'damageVisible' | 'labelReadable
 
 /**
  * Reads the expected answers from a file name, for the accuracy test.
- * Words: sharp / blurry, damage / nodamage, label / nolabel. Example: "mug-sharp-damage-nolabel-3.jpg".
+ * Example: "mug-sharp-damaged-nolabel-3.jpg". Separators and case don't matter, and "no" may be
+ * separate ("no-damage", "no_label"). Words left out are not scored.
  */
+const WORDS: Record<string, [keyof Expected, boolean]> = {
+  sharp: ['sharp', true], clear: ['sharp', true], focused: ['sharp', true],
+  blurry: ['sharp', false], blur: ['sharp', false], blurred: ['sharp', false],
+  damage: ['damageVisible', true], damaged: ['damageVisible', true], broken: ['damageVisible', true],
+  nodamage: ['damageVisible', false], undamaged: ['damageVisible', false], intact: ['damageVisible', false],
+  label: ['labelReadable', true], labelled: ['labelReadable', true], labeled: ['labelReadable', true],
+  nolabel: ['labelReadable', false], unlabeled: ['labelReadable', false], unlabelled: ['labelReadable', false],
+};
+
 export function expectedFromName(name: string): Expected {
-  const words = new Set(name.toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z]+/));
-  const pick = (yes: string, no: string) => (words.has(yes) ? true : words.has(no) ? false : undefined);
+  const raw = name.toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z]+/).filter(Boolean);
+  const words: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === 'no' && raw[i + 1]) words.push(`no${raw[++i]}`);
+    else words.push(raw[i]);
+  }
   const out: Expected = {};
-  const sharp = pick('sharp', 'blurry');
-  const damage = pick('damage', 'nodamage');
-  const label = pick('label', 'nolabel');
-  if (sharp !== undefined) out.sharp = sharp;
-  if (damage !== undefined) out.damageVisible = damage;
-  if (label !== undefined) out.labelReadable = label;
+  for (const w of words) {
+    const hit = WORDS[w];
+    if (hit) out[hit[0]] = hit[1];
+  }
   return out;
 }
